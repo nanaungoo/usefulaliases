@@ -1,0 +1,179 @@
+#nano ~/.bash_aliases
+
+
+# ==========================================
+# 1. Safety Nets & File Ops
+# ==========================================
+alias rm='rm -i'
+alias cp='cp -i'
+alias mv='mv -i'
+alias cls='clear'
+alias q='exit'
+
+# ==========================================
+# 2. System Updates & Cleanup (Ubuntu 24.04)
+# ==========================================
+alias update='sudo apt update'
+alias upgrade='sudo apt upgrade -y'
+alias full-upgrade='sudo apt update && sudo apt full-upgrade -y'
+alias clean='sudo apt autoremove -y && sudo apt autoclean'
+alias install='sudo apt install'
+alias remove='sudo apt remove'
+alias search='apt search'
+
+# ==========================================
+# 3. Hardware & Power Management
+# ==========================================
+alias meminfo='free -h'
+alias cpuinfo='lscpu'
+alias sys='htop'
+alias myip='hostname -I'
+alias reboot='sudo reboot'
+alias asdf='sudo poweroff'
+alias check-display='echo $XDG_SESSION_TYPE'
+alias sound-fix='systemctl --user restart pipewire pipewire-pulse wireplumber'
+
+# ==========================================
+# 4. Navigation & Listing
+# ==========================================
+alias ..='cd ..'
+alias ...='cd ../..'
+alias home='cd ~'
+alias sd='cd ~/Downloads'
+alias dl='cd ~/Downloads && ls'
+alias doc='cd ~/Documents && ls'
+alias l='ls -CF'
+alias la='ls -A'
+alias ll='ls -alF'
+alias ls='ls --color=auto'
+alias lsd='ls -l ~/Downloads'
+
+# ==========================================
+# 5. Git & GitHub CLI
+# ==========================================
+alias gs='git status'
+#new+modified,not delete
+alias ga='git add .'	
+alias gaa='git add -A'
+#new+modified+delete
+alias gau='git add -u'
+#modified+delete
+alias gc='git commit -m'
+alias gca='git commit --amend'
+alias gcan='git commit --amend --no-edit'
+alias gph='git push'
+alias gphf='git push --force'
+alias gpl='git pull'
+alias gl='git log'
+#alias ghnewpu='git init -b main && git add . && git commit -m "Initial commit" && gh repo create ${PWD##*/} --public --source=. --remote=origin --push'
+#alias ghnewpr='git init -b main && git add . && git commit -m "Initial commit" && gh repo create ${PWD##*/} --private --source=. --remote=origin --push'
+alias gbn='git checkout -b'
+alias gac='git diff --cached --name-only | xargs du -hcs' 
+
+# ==========================================
+# ---------- GitLab CLI (glab) ----------
+# ==========================================
+# Improved GitLab Public Repo Alias
+#alias glnewpu='git init && git add . && git commit -m "Initial commit" || echo "Nothing to commit"; git branch -M main && glab repo create -P && git push -u origin main'
+
+# Improved GitLab Private Repo Alias
+#alias glnewpr='git init && git add . && git commit -m "Initial commit" || echo "Nothing to commit"; git branch -M main && glab repo create -p && git push -u origin main'
+
+# ==========================================
+#----------github&gitlab_function----------
+# ==========================================
+# 1. GitHub Only
+ghnew() {
+  git init -b main && git add . && git commit -m "Initial commit" || echo "Nothing to commit"
+  echo -e "\nVisibility for GitHub:"
+  echo "1) Public"
+  echo "2) Private"
+  read -p "Choice [1 or 2]: " c
+  local repo_name=${PWD##*/}
+  
+  if [[ "$c" == "1" ]]; then
+    gh repo create "$repo_name" --public --source=. --remote github --push
+  else
+    gh repo create "$repo_name" --private --source=. --remote github --push
+  fi
+}
+
+# 2. GitLab Only
+glnew() {
+  git init -b main && git add . && git commit -m "Initial commit" || echo "Nothing to commit"
+  echo -e "\nVisibility for GitLab:"
+  echo "1) Public"
+  echo "2) Private"
+  read -p "Choice [1 or 2]: " c
+  local repo_name=${PWD##*/}
+
+  if [[ "$c" == "1" ]]; then
+    glab repo create "$repo_name" -P
+  else
+    glab repo create "$repo_name" -p
+  fi
+  
+  # Manual remote add to avoid flag errors
+  git remote add gitlab "git@gitlab.com:nanaungoo/$repo_name.git"
+  git push -u gitlab main
+}
+
+# 3. Dual (Both) Creator
+ghlnew() {
+  git init -b main && git add . && git commit -m "Initial commit" || echo "Nothing to commit"
+  echo -e "\nVisibility for BOTH GitHub & GitLab:"
+  echo "1) Public"
+  echo "2) Private"
+  read -p "Choice [1 or 2]: " choice
+  local repo_name=${PWD##*/}
+
+  if [[ "$choice" == "1" ]]; then
+    # GitHub
+    gh repo create "$repo_name" --public --source=. --remote github --push
+    # GitLab
+    glab repo create "$repo_name" -P
+    git remote add gitlab "git@gitlab.com:nanaungoo/$repo_name.git"
+    git push -u gitlab main
+  elif [[ "$choice" == "2" ]]; then
+    # GitHub
+    gh repo create "$repo_name" --private --source=. --remote github --push
+    # GitLab
+    glab repo create "$repo_name" -p
+    git remote add gitlab "git@gitlab.com:nanaungoo/$repo_name.git"
+    git push -u gitlab main
+  else
+    echo "Invalid choice. Aborted."
+  fi
+}
+
+#dual push aliases
+alias gpa='git push github main && git push gitlab main'
+
+# ==========================================
+# 6. Docker, OpenClaw & Ollama
+# ==========================================
+alias ocup='cd ~/openclaw && docker compose up -d'
+alias ocdown='cd ~/openclaw && docker compose down'
+alias ocrestart='cd ~/openclaw && docker compose restart'
+alias oclogs='docker logs openclaw-openclaw-gateway-1'
+alias openclaw='docker compose run --rm openclaw-cli'
+alias olstart='sudo systemctl start ollama'
+alias olstop='sudo systemctl stop ollama'
+
+# ==========================================
+# 7. Android Virtual Camera (scrcpy)
+# ==========================================
+alias phobs='sudo modprobe -r v4l2loopback && sudo modprobe v4l2loopback card_label="Android-Virtual-Camera" video_nr=2 && sudo chmod 666 /dev/video2 && scrcpy --v4l2-sink=/dev/video2 --no-video-playback --no-audio --video-bit-rate=8M --max-size=1920'
+alias phobsaud='sudo modprobe -r v4l2loopback && sudo modprobe v4l2loopback card_label="Android-Virtual-Camera" video_nr=2 && sudo chmod 666 /dev/video2 && scrcpy --v4l2-sink=/dev/video2 --no-video-playback --video-bit-rate=8M --max-size=1920 --audio-buffer=50'
+
+# ==========================================
+
+# 8. yt-dlp Suite
+# ==========================================
+alias yt='yt-dlp'
+alias ytsrt='yt-dlp --write-subs --sub-langs en --convert-subs srt'
+alias ytauto='yt-dlp --write-auto-subs --sub-langs en --convert-subs srt'
+alias ytbest='yt-dlp -f bestvideo+bestaudio --merge-output-format mp4 --write-subs --sub-langs en --convert-subs srt'
+alias ytaudio='yt-dlp -x --audio-format mp3 --write-subs --sub-langs en --convert-subs srt'
+alias srt='yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs en --convert-subs srt'
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
